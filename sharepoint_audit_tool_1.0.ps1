@@ -1,7 +1,12 @@
-﻿# =========================
+﻿
+# =========================
 # VERSÃO
 # =========================
-$scriptVersion = "v1.5"
+$scriptVersion = "1.5"
+
+Write-Host "========================================" -ForegroundColor Gray
+Write-Host " Sharepoint Audit Tool - v$scriptVersion" -ForegroundColor Cyan
+Write-Host "========================================`n" -ForegroundColor Gray
 
 # =========================
 # VALIDAR POWERSHELL
@@ -20,6 +25,24 @@ if (-not (Get-Module -ListAvailable -Name "PnP.PowerShell")) {
 }
 
 Import-Module PnP.PowerShell
+
+# =========================
+# VALIDAR IMPORTEXCEL
+# =========================
+if (-not (Get-Module -ListAvailable -Name "ImportExcel")) {
+    Write-Host "⚠️ Módulo ImportExcel não encontrado. Instalando..." -ForegroundColor Yellow
+    try {
+        Install-Module ImportExcel -Scope CurrentUser -Force -ErrorAction Stop
+        Write-Host "✔ Módulo ImportExcel instalado com sucesso!" -ForegroundColor Green
+    }
+    catch {
+        Write-Host "❌ Falha ao instalar o módulo ImportExcel." -ForegroundColor Red
+        Write-Host "Erro: $($_.Exception.Message)"
+        exit
+    }
+}
+
+Import-Module ImportExcel -ErrorAction Stop
 
 # =========================
 # VARIÁVEIS
@@ -46,6 +69,7 @@ function Show-SessionStatus {
     Write-Host "Domínio: $tenantName.sharepoint.com"
     Write-Host "ClientId: $clientId"
     Write-Host "Dominios: $dominiosCliente"
+    Write-Host "Modulo Excel: OK" -ForegroundColor Green
     try {
         if (Get-PnPConnection) {
             Write-Host "Status: CONECTADO" -ForegroundColor Green
